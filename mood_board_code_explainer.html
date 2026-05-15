@@ -1,0 +1,160 @@
+
+<h2 class="sr-only">Mood Board Builder კოდის ვიზუალური ახსნა — useState, props, state lifting</h2>
+
+<style>
+.wrap{padding:1rem 0}
+.section{margin-bottom:2rem}
+.sec-title{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-tertiary);margin:0 0 12px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:10px}
+.code{font-family:var(--font-mono);font-size:12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 14px;margin:8px 0;white-space:pre;overflow-x:auto;line-height:1.7}
+.kw{color:#185FA5}
+.fn{color:#0F6E56}
+.str{color:#854F0B}
+.cmt{color:var(--color-text-tertiary);font-style:italic}
+.hl{background:#FFF3B0;border-radius:2px;padding:0 2px;color:#633806}
+.hl-blue{background:#E6F1FB;border-radius:2px;padding:0 2px;color:#0C447C}
+.hl-green{background:#E1F5EE;border-radius:2px;padding:0 2px;color:#085041}
+.hl-purple{background:#EEEDFE;border-radius:2px;padding:0 2px;color:#3C3489}
+.row{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.num{width:22px;height:22px;border-radius:50%;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--color-text-secondary);flex-shrink:0;margin-top:2px}
+.exp{font-size:13px;color:var(--color-text-secondary);line-height:1.65;flex:1}
+.exp strong{color:var(--color-text-primary);font-weight:500}
+.pill{display:inline-block;font-size:11px;border-radius:4px;padding:1px 7px;font-family:var(--font-mono)}
+.pill-b{background:#E6F1FB;color:#0C447C}
+.pill-g{background:#E1F5EE;color:#085041}
+.pill-p{background:#EEEDFE;color:#3C3489}
+.pill-a{background:#FAEEDA;color:#633806}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}
+.box{border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:6px 14px;font-size:12px;font-family:var(--font-mono);color:var(--color-text-primary)}
+.arrow{font-size:16px;color:var(--color-text-tertiary)}
+.divider{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:1.5rem 0}
+</style>
+
+<div class="wrap">
+
+<div class="section">
+  <p class="sec-title">1 — useState — რა არის?</p>
+  <div class="card">
+    <div class="row">
+      <div class="num">1</div>
+      <div class="exp"><strong>useState</strong> — React-ის hook, რომელიც კომპონენტს "მეხსიერებას" აძლევს. ყოველ ჯერზე, რაც state იცვლება, კომპონენტი ხელახლა render-დება.</div>
+    </div>
+    <div class="code"><span class="kw">const</span> [<span class="hl-blue">entries</span>, <span class="hl-green">setEntries</span>] = <span class="fn">useState</span>(<span class="hl">[]</span>)</div>
+    <div class="row"><div class="num">→</div><div class="exp"><span class="pill pill-b">entries</span> — ამჟამინდელი მნიშვნელობა (კითხვა)</div></div>
+    <div class="row"><div class="num">→</div><div class="exp"><span class="pill pill-g">setEntries</span> — ფუნქცია, რომელიც მნიშვნელობას ცვლის (წერა)</div></div>
+    <div class="row"><div class="num">→</div><div class="exp"><span class="pill pill-a">[]</span> — საწყისი მნიშვნელობა (initial value)</div></div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-title">2 — App.jsx — სად ინახება state?</p>
+  <div class="card">
+    <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 10px;line-height:1.6">App.jsx არის <strong>"ჭკვიანი" კომპონენტი</strong> — ყველა საერთო state აქ ინახება, რადგან <strong>MoodForm</strong>-სა და <strong>MoodHistory</strong>-ს ორივეს სჭირდება ერთი და იგივე entries.</p>
+    <div class="code"><span class="kw">const</span> [<span class="hl-blue">entries</span>, <span class="hl-green">setEntries</span>] = <span class="fn">useState</span>([])
+
+<span class="cmt">// ახალი ჩანაწერის დამატება</span>
+<span class="kw">function</span> <span class="fn">addEntry</span>(newEntry) {
+  <span class="hl-green">setEntries</span>(prev => [...prev, newEntry])
+}
+
+<span class="cmt">// ჩანაწერის წაშლა</span>
+<span class="kw">function</span> <span class="fn">deleteEntry</span>(date) {
+  <span class="hl-green">setEntries</span>(prev => prev.<span class="fn">filter</span>(e => e.date !== date))
+}</div>
+    <div class="row"><div class="num">!</div><div class="exp">state <strong>პირდაპირ არ შეიცვლება</strong> — <span class="pill pill-a">entries.push(x)</span> არ გამოდგება. ყოველთვის უნდა გამოიძახო <span class="pill pill-g">setEntries</span>.</div></div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-title">3 — Props — state-ის გადაცემა შვილებზე</p>
+  <div class="card">
+    <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 10px;line-height:1.6">App.jsx-ის JSX-ში კომპონენტებს props-ებს გადავცემთ — ისევე, როგორც HTML ატრიბუტებს:</p>
+    <div class="code"><span class="cmt">// App.jsx — JSX ნაწილი</span>
+&lt;<span class="fn">MoodForm</span>
+  <span class="hl-purple">onAdd</span>={<span class="fn">addEntry</span>}          <span class="cmt">// ფუნქცია</span>
+/&gt;
+
+&lt;<span class="fn">MoodHistory</span>
+  <span class="hl-purple">entries</span>={<span class="hl-blue">entries</span>}       <span class="cmt">// მასივი</span>
+  <span class="hl-purple">onDelete</span>={<span class="fn">deleteEntry</span>}  <span class="cmt">// ფუნქცია</span>
+/&gt;
+
+&lt;<span class="fn">MoodStats</span>
+  <span class="hl-purple">entries</span>={<span class="hl-blue">entries</span>}       <span class="cmt">// იგივე მასივი</span>
+/&gt;</div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-title">4 — Props-ების მიღება შვილ კომპონენტში</p>
+  <div class="card">
+    <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 10px;line-height:1.6">კომპონენტი props-ს იღებს პარამეტრად — ჩვეულებრივ destructuring-ით:</p>
+    <div class="code"><span class="cmt">// MoodForm.jsx</span>
+<span class="kw">function</span> <span class="fn">MoodForm</span>({ <span class="hl-purple">onAdd</span> }) {
+  <span class="kw">const</span> [word, setWord] = <span class="fn">useState</span>(<span class="str">""</span>)
+
+  <span class="kw">function</span> <span class="fn">handleSubmit</span>() {
+    <span class="hl-purple">onAdd</span>({ word, date: <span class="str">"2025-05-13"</span> }) <span class="cmt">// App-ს ეძახის</span>
+  }
+}</div>
+    <div class="code"><span class="cmt">// MoodHistory.jsx</span>
+<span class="kw">function</span> <span class="fn">MoodHistory</span>({ <span class="hl-blue">entries</span>, <span class="hl-purple">onDelete</span> }) {
+  <span class="kw">return</span> entries.<span class="fn">map</span>(e => (
+    &lt;<span class="fn">div</span> key={e.date}&gt;{e.word}&lt;/<span class="fn">div</span>&gt;
+  ))
+}</div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<div class="section">
+  <p class="sec-title">5 — მონაცემების დინება (data flow)</p>
+  <div class="card">
+    <p style="font-size:12px;color:var(--color-text-tertiary);margin:0 0 12px">state ყოველთვის ზემოდან ქვემოთ მიედინება (one-way data flow):</p>
+    <div class="flow">
+      <div class="box" style="background:var(--color-background-secondary)">App.jsx<br><span style="font-size:10px;color:var(--color-text-tertiary)">entries state</span></div>
+      <span class="arrow">↓ props</span>
+      <div class="box">MoodHistory<br><span style="font-size:10px;color:var(--color-text-tertiary)">entries, onDelete</span></div>
+    </div>
+    <div class="flow">
+      <div class="box" style="background:var(--color-background-secondary)">MoodForm<br><span style="font-size:10px;color:var(--color-text-tertiary)">onAdd prop</span></div>
+      <span class="arrow">↑ callback</span>
+      <div class="box">App.jsx<br><span style="font-size:10px;color:var(--color-text-tertiary)">setEntries</span></div>
+    </div>
+    <p style="font-size:12px;color:var(--color-text-tertiary);margin:10px 0 0">ბავშვი state-ს <strong>პირდაპირ ვერ ცვლის</strong> — მხოლოდ callback prop-ის გამოძახებით შეუძლია მშობელს სთხოვოს ცვლილება.</p>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-title">6 — spread operator — [...prev, newEntry]</p>
+  <div class="card">
+    <div class="row"><div class="num">?</div><div class="exp">რატომ <span class="pill pill-a">[...prev, newEntry]</span> და არა <span class="pill pill-a">prev.push(newEntry)</span>?</div></div>
+    <div class="code"><span class="cmt">// ❌ არ გამოდგება — React ვერ "ხედავს" ცვლილებას</span>
+prev.<span class="fn">push</span>(newEntry)
+<span class="hl-green">setEntries</span>(prev)
+
+<span class="cmt">// ✅ სწორია — ახალი მასივი იქმნება</span>
+<span class="hl-green">setEntries</span>(prev => [...prev, newEntry])</div>
+    <div class="row"><div class="num">→</div><div class="exp">React re-render-ს მხოლოდ მაშინ ააქტიურებს, თუ <strong>ახალი ობიექტი/მასივი</strong> მიეწოდება. ძველის mutation-ი "უჩინარია".</div></div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-title">7 — filter — ელემენტის წაშლა</p>
+  <div class="card">
+    <div class="code"><span class="kw">function</span> <span class="fn">deleteEntry</span>(date) {
+  <span class="hl-green">setEntries</span>(prev =>
+    prev.<span class="fn">filter</span>(e => e.date !== date)
+  )
+}</div>
+    <div class="row"><div class="num">→</div><div class="exp"><span class="pill pill-g">filter</span> — ახალ მასივს აბრუნებს, სადაც შედიან მხოლოდ ის ელემენტები, სადაც პირობა <strong>true</strong>-ა. ანუ წასაშლელი date-ის მქონე entry გამოიყოფა.</div></div>
+  </div>
+</div>
+
+<div style="margin-top:1.5rem;display:flex;gap:10px;flex-wrap:wrap">
+  <button style="flex:1;min-width:160px;padding:9px 16px;font-size:13px;border-radius:var(--border-radius-md);background:transparent;border:0.5px solid var(--color-border-secondary);color:var(--color-text-primary);cursor:pointer" onclick="sendPrompt('useState-ის სხვა გამოყენების მაგალითები დამიწერე — toggle, counter, form')">სხვა useState მაგალითები ↗</button>
+  <button style="flex:1;min-width:160px;padding:9px 16px;font-size:13px;border-radius:var(--border-radius-md);background:transparent;border:0.5px solid var(--color-border-secondary);color:var(--color-text-primary);cursor:pointer" onclick="sendPrompt('Mood Board Builder-ის starter code skeleton დამიწერე App.jsx, MoodForm.jsx, MoodHistory.jsx ფაილებად')">Starter code ↗</button>
+</div>
+
+</div>
